@@ -2,24 +2,19 @@ import './App.css';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import LandingPage from './pages/LandingPage';
 import Login from './components/Login';
-import Conge from './pages/conge';
 import Dashboard from './pages/Dashboard';
-import DatesBloquees from './pages/DatesBloquees';
-import JoursFeries from './pages/JoursFeries';
-import SoldeConge from './pages/SoldeConge';
 import { useAuth } from './contexts/AuthContext';
 
 // Composant pour protéger les routes
 const PrivateRoute = ({ children, roles }) => {
   const { user, loading } = useAuth();
 
-  if (loading) return <div>Chargement...</div>; // attendre la récupération
-  if (!user) return <Navigate to="/login" replace />; // pas connecté
-  if (roles && !roles.includes(user.role)) return <Navigate to="/" replace />; // pas le bon rôle
+  if (loading) return <div>Chargement...</div>;
+  if (!user) return <Navigate to="/login" replace />;
+  if (roles && !roles.includes(user.role)) return <Navigate to="/" replace />;
 
   return children;
 };
-
 
 function App() {
   return (
@@ -31,9 +26,9 @@ function App() {
         {/* Page de connexion */}
         <Route path="/login" element={<Login />} />
 
-        {/* Dashboard principal (selon rôle) */}
+        {/* Dashboard avec module dynamique */}
         <Route
-          path="/dashboard"
+          path="/dashboard/:module?"
           element={
             <PrivateRoute roles={['super_admin', 'admin_entreprise', 'manager', 'employe']}>
               <Dashboard />
@@ -41,45 +36,8 @@ function App() {
           }
         />
 
-        {/* Calendrier congés */}
-        <Route
-          path="/conge"
-          element={
-            <PrivateRoute roles={['super_admin', 'admin_entreprise', 'manager', 'employe']}>
-              <Conge />
-            </PrivateRoute>
-          }
-        />
-
-        {/* Gestion des dates bloquées */}
-        <Route
-          path="/dates-bloquees"
-          element={
-            <PrivateRoute roles={['super_admin', 'admin_entreprise', 'manager', 'employe']}>
-              <DatesBloquees />
-            </PrivateRoute>
-          }
-        />
-
-        {/* Gestion des jours fériés */}
-        <Route
-          path="/jours-feries"
-          element={
-            <PrivateRoute roles={['super_admin', 'admin_entreprise', 'manager', 'employe']}>
-              <JoursFeries />
-            </PrivateRoute>
-          }
-        />
-
-        {/* Solde congés */}
-        <Route
-          path="/solde-conge"
-          element={
-            <PrivateRoute roles={['super_admin', 'admin_entreprise', 'manager', 'employe']}>
-              <SoldeConge />
-            </PrivateRoute>
-          }
-        />
+        {/* Redirection si route inconnue */}
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Router>
   );

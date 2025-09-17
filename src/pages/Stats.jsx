@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Card, Row, Col } from "react-bootstrap";
-import api from "../../axiosConfig";
-import API_ROUTES from "../../apiRoutes";
+import api from "../axiosConfig";
+import API_ROUTES from "../apiRoutes";
 
 const Stats = () => {
   const [stats, setStats] = useState({ users: 0, entreprises: 0, conges: 0 });

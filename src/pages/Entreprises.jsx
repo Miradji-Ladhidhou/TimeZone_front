@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
-import api from "../../axiosConfig";
-import API_ROUTES from "../../apiRoutes";
+import api from "../axiosConfig";
+import API_ROUTES from "../apiRoutes";
 import { Table, Button, Modal, Form, Pagination } from "react-bootstrap";
 
 const Entreprises = () => {
