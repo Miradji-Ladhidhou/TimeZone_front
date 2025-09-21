@@ -7,6 +7,8 @@ import DatesBloquees from "./DatesBloquees";
 import SoldeConge from "./SoldeConge";
 import Entreprises from "./Entreprises";
 import Utilisateurs from "./Utilisateurs";
+import MesInformations from "./MesInformations";
+import ChangeMdp from "./ChangeMdp";
 import Stats from "./Stats";
 import { useAuth } from "../contexts/AuthContext";
 import DashboardCards from "../components/DashboardCards";
@@ -27,6 +29,8 @@ const Dashboard = () => {
     { key: "solde-conge", label: "Solde Congés", roles: ["super_admin","admin_entreprise"], component: <SoldeConge /> },
     { key: "entreprises", label: "Entreprises", roles: ["super_admin"], component: <Entreprises /> },
     { key: "utilisateurs", label: "Utilisateurs", roles: ["super_admin"], component: <Utilisateurs /> },
+    { key: "mes-informations", label: "Mes Informations", roles: ["super_admin","admin_entreprise","manager","employe"], component: <MesInformations /> },
+    { key: "change-mdp", label: "Changer Mot de Passe", roles: ["super_admin","admin_entreprise","manager","employe"], component: <ChangeMdp /> },
     { key: "stats", label: "Statistiques", roles: ["super_admin"], component: <Stats /> },
   ];
 

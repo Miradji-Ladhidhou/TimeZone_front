@@ -14,6 +14,7 @@ const API_ROUTES = {
     CREATE: "/utilisateurs",                   // Création utilisateur
     UPDATE: (id) => `/utilisateurs/${id}`,    // Mise à jour utilisateur
     DELETE: (id) => `/utilisateurs/${id}`,    // Suppression utilisateur
+    UPDATE_ME: "/utilisateurs/me",              // Mise à jour de ses propres infos
   },
 
   // Congés

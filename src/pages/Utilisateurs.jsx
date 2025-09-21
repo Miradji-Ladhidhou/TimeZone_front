@@ -23,24 +23,39 @@ const Utilisateurs = () => {
     const fetchData = async () => {
       try {
         const res = await api.get(API_ROUTES.UTILISATEURS.GET_ALL);
-        setUsers(res.data);
+        let data = res.data;
+
+        if (currentUser.role === "admin_entreprise") {
+          // Restreindre aux utilisateurs de sa propre entreprise
+          data = data.filter(u => u.entrepriseId === currentUser.entrepriseId);
+        }
+
+        setUsers(data);
       } catch (err) {
         console.error("Erreur chargement utilisateurs:", err);
       }
     };
     fetchData();
-  }, []);
+  }, [currentUser]);
 
   const handleAdd = async () => {
     try {
-      const res = await api.post(API_ROUTES.UTILISATEURS.CREATE, newUser);
-      setUsers([...users, res.data.utilisateur]); // backend renvoie { utilisateur }
+      const payload = {
+        ...newUser,
+        entrepriseId: currentUser.role === "super_admin"
+          ? newUser.entrepriseId
+          : currentUser.entrepriseId
+      };
+
+      const res = await api.post(API_ROUTES.UTILISATEURS.CREATE, payload);
+      setUsers([...users, res.data.utilisateur]);
       setShowAddModal(false);
       setNewUser({ nom: "", prenom: "", email: "", role: "employe", entrepriseId: "", entreprise: "" });
     } catch (err) {
       console.error("Erreur ajout utilisateur:", err);
     }
   };
+
 
   const handleEdit = async () => {
     try {
@@ -90,7 +105,9 @@ const Utilisateurs = () => {
   const canCreate = ["super_admin", "admin_entreprise"].includes(currentUser.role);
   const canEdit = (u) =>
     currentUser.role === "super_admin" ||
-    (currentUser.role === "admin_entreprise" && currentUser.entrepriseId === u.entrepriseId && u.role !== "admin_entreprise") ||
+    (currentUser.role === "admin_entreprise" &&
+      currentUser.entrepriseId === u.entrepriseId &&
+      u.role !== "admin_entreprise") ||
     currentUser.id === u.id;
   const canDelete = (u) =>
     currentUser.role === "super_admin" ||
@@ -160,12 +177,15 @@ const Utilisateurs = () => {
               <Form.Group className="mb-3" key={field}>
                 <Form.Label>{field.charAt(0).toUpperCase() + field.slice(1)}</Form.Label>
                 {field === "role" ? (
-                  <Form.Select value={newUser.role} onChange={e => setNewUser({ ...newUser, role: e.target.value })}>
-                    {/* Rôles disponibles selon le créateur */}
+                  <Form.Select
+                    value={newUser.role}
+                    onChange={e => setNewUser({ ...newUser, role: e.target.value })}
+                  >
                     <option value="employe">Employé</option>
                     <option value="manager">Manager</option>
-                    {currentUser.role === "super_admin" && <option value="admin_entreprise">Admin Entreprise</option>}
-                    {currentUser.role === "super_admin" && <option value="super_admin">Super Admin</option>}
+                    {currentUser.role === "super_admin" && (
+                      <option value="admin_entreprise">Admin Entreprise</option>
+                    )}
                   </Form.Select>
                 ) : (
                   <Form.Control
@@ -177,7 +197,7 @@ const Utilisateurs = () => {
               </Form.Group>
             ))}
             {/* super_admin peut choisir entrepriseId */}
-            {currentUser.role === "super_admin" && (
+            {currentUser.role === "super_admin" ? (
               <Form.Group className="mb-3">
                 <Form.Label>Entreprise ID</Form.Label>
                 <Form.Control
@@ -186,7 +206,11 @@ const Utilisateurs = () => {
                   onChange={e => setNewUser({ ...newUser, entrepriseId: e.target.value })}
                 />
               </Form.Group>
+            ) : (
+              // Si admin_entreprise, forcer automatiquement son entrepriseId
+              <Form.Control type="hidden" value={currentUser.entrepriseId} />
             )}
+
           </Form>
         </Modal.Body>
         <Modal.Footer>
@@ -213,8 +237,10 @@ const Utilisateurs = () => {
                   >
                     <option value="employe">Employé</option>
                     <option value="manager">Manager</option>
-                    {currentUser.role === "super_admin" && <option value="admin_entreprise">Admin Entreprise</option>}
-                    {currentUser.role === "super_admin" && <option value="super_admin">Super Admin</option>}
+                    {currentUser.role === "super_admin" && (
+                      <option value="admin_entreprise">Admin Entreprise</option>
+                    )}
+                    {/* pas d’option super_admin */}
                   </Form.Select>
                 ) : (
                   <Form.Control
@@ -225,6 +251,20 @@ const Utilisateurs = () => {
                 )}
               </Form.Group>
             ))}
+
+            {/* Gestion entrepriseId */}
+            {currentUser.role === "super_admin" ? (
+              <Form.Group className="mb-3">
+                <Form.Label>Entreprise ID</Form.Label>
+                <Form.Control
+                  type="text"
+                  value={editUser?.entrepriseId || ""}
+                  onChange={e => setEditUser({ ...editUser, entrepriseId: e.target.value })}
+                />
+              </Form.Group>
+            ) : (
+              <Form.Control type="hidden" value={currentUser.entrepriseId} />
+            )}
           </Form>
         </Modal.Body>
         <Modal.Footer>
@@ -232,6 +272,7 @@ const Utilisateurs = () => {
           <Button variant="primary" onClick={handleEdit}>Enregistrer</Button>
         </Modal.Footer>
       </Modal>
+
 
       {/* Modal détail */}
       <Modal show={showDetailModal} onHide={() => setShowDetailModal(false)}>
